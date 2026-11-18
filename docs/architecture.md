@@ -4,11 +4,11 @@
 
 An opinionated Docker image for Jenkins LTS that bundles popular plugins and enables full Jenkins configuration from a **single YAML file**. Supports live configuration reloading without restarts, multiple config data sources, and production deployment patterns.
 
-> **Fork notice**: This is the `gfnord` fork of [odavid/my-bloody-jenkins](https://github.com/odavid/my-bloody-jenkins). It tracks upstream and republishes images as `gfnord/my-bloody-jenkins` on Docker Hub and GHCR. The fork is pinned to Jenkins LTS `2.555.1` on JDK 21.
+> **Fork notice**: This is the `gfnord` fork of [odavid/my-bloody-jenkins](https://github.com/odavid/my-bloody-jenkins). It tracks upstream and republishes images as `gfnord/my-bloody-jenkins` on Docker Hub and GHCR. The fork is pinned to Jenkins LTS `2.580.2` on Amazon Corretto 21.
 
-**Base image**: `jenkins/jenkins:${FROM_TAG}` (Alpine, Debian, or JDK21 variants)
-**Current LTS pin**: `2.555.1` (see `LTS_VERSION.txt`)
-**Latest tagged release**: `v2.426.3-305` (the `2.555.1` line is in-development; next release will be `2.555.1-306`)
+**Base image**: `jenkins/jenkins:${FROM_TAG}` (Alpine, Debian, or JDK21 variants), with its JDK replaced by Amazon Corretto (`CORRETTO_VERSION` build arg)
+**Current LTS pin**: `2.580.2` (see `LTS_VERSION.txt`)
+**Latest tagged release**: `v2.426.3-305` (later images were published by LTS version tag only, e.g. `2.580.2`)
 
 ## Project Structure
 

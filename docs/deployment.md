@@ -6,11 +6,13 @@ Three base variants are built for each release:
 
 | Variant | Base Image | FROM_TAG |
 |---------|-----------|----------|
-| Alpine | `jenkins/jenkins:2.555.3-alpine` | `${LTS_VERSION}-alpine` |
-| Debian | `jenkins/jenkins:2.555.3` | `${LTS_VERSION}` |
-| JDK21 | `jenkins/jenkins:2.555.3-jdk21` | `${LTS_VERSION}-jdk21` |
+| Alpine | `jenkins/jenkins:2.580.2-alpine` | `${LTS_VERSION}-alpine` |
+| Debian | `jenkins/jenkins:2.580.2` | `${LTS_VERSION}` |
+| JDK21 | `jenkins/jenkins:2.580.2-jdk21` | `${LTS_VERSION}-jdk21` |
 
-> The default `FROM_TAG` in the `Dockerfile` is `2.555.3-jdk21`. The Makefile and `publish.sh` build all three variants.
+> The default `FROM_TAG` in the `Dockerfile` is `2.580.2-jdk21`. The Makefile and `publish.sh` build all three variants.
+
+> In every variant the `Dockerfile` replaces the base image's JDK (`$JAVA_HOME`) with the Amazon Corretto tarball named by `CORRETTO_VERSION` (`linux-x64` on Debian, `alpine-linux-x64` on Alpine), checked against `CORRETTO_SHA256_LINUX` / `CORRETTO_SHA256_ALPINE`. Take new values from the [Corretto 21 releases](https://github.com/corretto/corretto-21/releases) and bump all three together. The build fails if `java -version` does not report the pinned Corretto version.
 
 ## Versioning
 

@@ -1,8 +1,31 @@
-ARG FROM_TAG=2.555.3-jdk21
+ARG FROM_TAG=2.580.2-jdk21
 
 FROM jenkins/jenkins:${FROM_TAG}
 
 ARG GOSU_VERSION=1.17
+
+# Replace the base image's JDK with Amazon Corretto. 21.0.13.1.2 fixes CVE-2026-114938
+# (Java4Shell, Base64 intrinsic heap overflow on AVX-512 CPUs). Version and SHA-256 values
+# come from the Corretto GitHub release page; bump all three together.
+ARG CORRETTO_VERSION=21.0.13.1.2
+ARG CORRETTO_SHA256_LINUX=2aaa2a9a43143b20ff0b28c8d0da27407b97dc40b160d9a2f60a26965815e948
+ARG CORRETTO_SHA256_ALPINE=a671ae063e57662ca230c4f8b17456ad13bf1e8593bd95e6ab80c74d5b8c1aa7
+USER root
+RUN set -e; \
+    if [ -f /etc/alpine-release ]; then \
+        flavor=alpine-linux-x64; sha256=${CORRETTO_SHA256_ALPINE}; \
+    else \
+        flavor=linux-x64; sha256=${CORRETTO_SHA256_LINUX}; \
+    fi; \
+    curl -sSfL -o /tmp/corretto.tar.gz \
+        https://corretto.aws/downloads/resources/${CORRETTO_VERSION}/amazon-corretto-${CORRETTO_VERSION}-${flavor}.tar.gz; \
+    echo "${sha256}  /tmp/corretto.tar.gz" | sha256sum -c -; \
+    rm -rf "${JAVA_HOME}"; \
+    mkdir -p "${JAVA_HOME}"; \
+    tar -xzf /tmp/corretto.tar.gz -C "${JAVA_HOME}" --strip-components=1; \
+    rm /tmp/corretto.tar.gz; \
+    java -version 2>&1 | grep -q "Corretto-${CORRETTO_VERSION}"
+USER jenkins
 
 # Install plugins
 COPY plugins.txt /usr/share/jenkins/ref/

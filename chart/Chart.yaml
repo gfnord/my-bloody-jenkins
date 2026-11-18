@@ -4,8 +4,8 @@ description: |
   A Helm chart for gfnord/my-bloody-jenkins — a self-configured Jenkins Docker image,
   based on Jenkins LTS. Vendored from odavid/my-bloody-jenkins (v0.1.218).
 type: application
-version: 1.0.0
-appVersion: "2.555.3"
+version: 1.0.1
+appVersion: "2.580.2"
 home: https://github.com/gfnord/my-bloody-jenkins
 sources:
   - https://github.com/gfnord/my-bloody-jenkins

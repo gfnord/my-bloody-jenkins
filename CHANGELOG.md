@@ -1,6 +1,9 @@
 ## Changelog
 
 ## Unreleased
+* Bumped Jenkins LTS pin: `2.555.3` → `2.580.2` (LTS_VERSION.txt, Dockerfile FROM_TAG, chart appVersion and default image tag, README, docs). Chart version `1.0.0` → `1.0.1`.
+* Replaced the base image's JDK with Amazon Corretto `21.0.13.1.2`, which fixes CVE-2026-114938 (Java4Shell, heap overflow in the HotSpot Base64 intrinsic on AVX-512 VBMI CPUs). The tarball is pinned by version and SHA-256 build args (`linux-x64` on Debian, `alpine-linux-x64` on Alpine). The build fails if `java -version` does not report that version.
+* Updated 42 of the 72 plugins in `plugins.txt` to the latest stable versions (`get-latest-plugins.py`). The old pins no longer resolved (transitive dependencies needed newer `plugin-util-api`, `bootstrap5-api`, `checks-api`, `script-security`, `commons-lang3-api`), and several carried Jenkins security advisories: `workflow-multibranch` (SECURITY-3729), `git-client` (SECURITY-3723), `pipeline-groovy-lib` (SECURITY-3727, -3815, -3796), `credentials-binding` (SECURITY-3790), `pipeline-build-step` (SECURITY-3870), `workflow-cps` (SECURITY-3677).
 * Removed all GitHub Actions workflows (`.github/workflows/main.yml`, `.github/workflows/publish-chart.yml`). Image and Helm chart are now built and published manually from a local checkout.
 * Vendored the Helm chart into this repo under `chart/` (previously consumed from `odavid/my-bloody-jenkins`).
     * `chart/Chart.yaml` — apiVersion `v2`, version `1.0.0`, appVersion tracks `LTS_VERSION.txt`
