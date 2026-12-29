@@ -1,10 +1,6 @@
 import org.jenkinsci.plugins.structs.describable.DescribableModel
-import hudson.security.LDAPSecurityRealm
 import hudson.security.ProjectMatrixAuthorizationStrategy
 import hudson.security.HudsonPrivateSecurityRealm
-import jenkins.security.plugins.ldap.FromGroupSearchLDAPGroupMembershipStrategy
-import jenkins.security.plugins.ldap.FromUserRecordLDAPGroupMembershipStrategy
-import org.jenkinsci.plugins.oic.OicSecurityRealm
 import hudson.security.AuthorizationStrategy
 import jenkins.model.Jenkins
 import hudson.model.Hudson
@@ -15,70 +11,6 @@ def asInt(value, defaultValue=0){
 }
 def asBoolean(value, defaultValue=false){
     return value != null ? value.toBoolean() : defaultValue
-}
-
-def setupActiveDirectory(config){
-    config.with{
-        return new hudson.plugins.active_directory.ActiveDirectorySecurityRealm(
-            domain,
-            domains?.collect{ currentDomain ->
-                new hudson.plugins.active_directory.ActiveDirectoryDomain(
-                    currentDomain.name,
-                    currentDomain.servers?.join(','),
-                    currentDomain.site,
-                    currentDomain.bindName,
-                    currentDomain.bindPassword,
-                    currentDomain.tlsConfiguration ? hudson.plugins.active_directory.TlsConfiguration.valueOf(currentDomain.tlsConfiguration) : null
-                )
-            },
-            site,
-            bindName,
-            bindPassword,
-            server,
-            groupLookupStrategy ? hudson.plugins.active_directory.GroupLookupStrategy.valueOf(groupLookupStrategy) : null,
-            asBoolean(removeIrrelevantGroups),
-            asBoolean(customDomain, null),
-            cache ? new hudson.plugins.active_directory.CacheConfiguration(
-                asInt(cache.size, 0),
-                asInt(cache.ttl, 0)
-            ) : null,
-            asBoolean(startTls, null),
-            jenkinsInternalUser ? new hudson.plugins.active_directory.ActiveDirectoryInternalUsersDatabase(jenkinsInternalUser) : null
-        )
-    }
-}
-
-def setupLdap(config){
-    config.with{
-        if (!groupMembershipAttribute && !groupMembershipFilter){
-            throw new IllegalArgumentException("One of: groupMembershipFilter, groupMembershipAttribute must be provided")
-        }
-
-        def groupMembershipStrategy = groupMembershipAttribute ?
-            new FromUserRecordLDAPGroupMembershipStrategy(groupMembershipAttribute) :
-            new FromGroupSearchLDAPGroupMembershipStrategy(groupMembershipFilter)
-        return new LDAPSecurityRealm(
-                server,
-                rootDN,
-                userSearchBase,
-                userSearchFilter,
-                groupSearchBase,
-                groupSearchFilter,
-                groupMembershipStrategy,
-                managerDN,
-                hudson.util.Secret.fromString(managerPassword),
-                asBoolean(inhibitInferRootDN),
-                asBoolean(disableMailAddressResolver),
-                new LDAPSecurityRealm.CacheConfiguration(20, 300), [
-                    new LDAPSecurityRealm.EnvironmentProperty('com.sun.jndi.ldap.connect.timeout', asInt(connectTimeout, 5000).toString()),
-                    new LDAPSecurityRealm.EnvironmentProperty('com.sun.jndi.ldap.read.timeout', asInt(readTimeout, 60000).toString()),
-                ] as LDAPSecurityRealm.EnvironmentProperty[],
-                displayNameAttr,
-                emailAttr,
-                /*IdStrategy userIdStrategy*/null,
-                /*IdStrategy groupIdStrategy*/null
-        )
-    }
 }
 
 def setupJenkinsDatabase(config){
@@ -139,9 +71,11 @@ def setupSecurityOptions(config){
         }else{
             jenkins.model.Jenkins.instance.setCrumbIssuer(null)
         }
-        jenkins.model.GlobalConfiguration.all()
-            .get(javaposse.jobdsl.plugin.GlobalJobDslSecurityConfiguration)
-            .useScriptSecurity = enableScriptSecurityForDSL
+        // Looked up by name: the job-dsl plugin is not part of the image
+        def jobDslSecurity = jenkins.model.Jenkins.instance.getDescriptor('javaposse.jobdsl.plugin.GlobalJobDslSecurityConfiguration')
+        if(jobDslSecurity){
+            jobDslSecurity.useScriptSecurity = enableScriptSecurityForDSL
+        }
         jenkins.model.Jenkins.instance.disableRememberMe = disableRememberMe
 
 
@@ -184,14 +118,8 @@ def setup(config){
     def instance = Jenkins.getInstance()
     def realm
     switch(config.realm){
-        case 'ldap':
-            realm = setupLdap(config)
-            break
         case 'jenkins_database':
             realm = setupJenkinsDatabase(config)
-            break
-        case 'active_directory':
-            realm = setupActiveDirectory(config)
             break
         case 'saml':
             realm = setupSaml(config)
@@ -202,6 +130,10 @@ def setup(config){
         case 'github':
             realm = setupGithubOAuth2(config)
             break
+        default:
+            if(config.realm){
+                println "Unsupported security realm: ${config.realm}, keeping the current one"
+            }
     }
     if(realm){
         instance.setSecurityRealm(realm)

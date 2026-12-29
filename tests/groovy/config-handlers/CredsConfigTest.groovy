@@ -38,10 +38,6 @@ userpass-cred:
   username: user
   password: password1234
   description: userpass description
-gitlab-api-token-cred:
-  type: gitlab-api-token
-  text: gitlab-1234
-  description: gitlab description
 ssh-key-as-text:
   type: sshkey
   description: git-ssh-key
@@ -60,29 +56,6 @@ ssh-key-fileOnMaster:
   username: user
   passphrase: password1234
   fileOnMaster: '/root/.ssh/id_rsa'
-p4-pass-cred:
-  type: p4-pass
-  description: p4 pass description
-  p4port: localhost:1666
-  ssl: true
-  trust: my-trust
-  username: myp4user
-  retry: 20
-  timeout: 20
-  p4host: localhost
-  password: myp4pass
-  allhosts: true
-p4-ticket-cred:
-  type: p4-ticket
-  description: p4 ticket description
-  p4port: localhost:1666
-  ssl: true
-  trust: my-trust
-  username: myp4user
-  retry: 20
-  timeout: 20
-  p4host: localhost
-  ticketValue: myp4pass
 
 dymamic-username-password:
   type: usernamepassword
@@ -90,18 +63,15 @@ dymamic-username-password:
   description: 'description'
   password: 'password'
 
-dynamic-p4-ticket-cred:
-  type: org.jenkinsci.plugins.p4.credentials.P4TicketImpl
-  description: p4 ticket description
-  p4port: localhost:1666
-  ssl:
-    trust: 'my-trust'
-  username: myp4user
-  retry: '20'
-  timeout: '20'
-  p4host: localhost
-  ticket:
-    ticketValue: myp4pass
+dynamic-class-name:
+  type: com.cloudbees.plugins.credentials.impl.UsernamePasswordCredentialsImpl
+  username: 'username-class'
+  description: 'by class name'
+  password: 'password'
+
+unknown-type:
+  type: gitlab-api-token
+  text: ignored
 """)
 
     configHandler.setup(config)
@@ -119,10 +89,6 @@ dynamic-p4-ticket-cred:
         assert it.description == "userpass description"
         assert it.username == "user"
         assert it.password.toString() == "password1234"
-    }
-    assertCred("gitlab-api-token-cred", com.dabsquared.gitlabjenkins.connection.GitLabApiTokenImpl){
-        assert it.description == "gitlab description"
-        assert it.apiToken.toString() == "gitlab-1234"
     }
     assertCred("ssh-key-as-text", com.cloudbees.jenkins.plugins.sshcredentials.impl.BasicSSHUserPrivateKey){
         assert it.description == "git-ssh-key"
@@ -142,41 +108,14 @@ dynamic-p4-ticket-cred:
         assert it.passphrase.toString() == "password1234"
         assert it.privateKeySource.privateKeyFile == '/root/.ssh/id_rsa'
     }
-    assertCred("p4-pass-cred", org.jenkinsci.plugins.p4.credentials.P4PasswordImpl){
-        assert it.description == "p4 pass description"
-        assert it.password.toString() == "myp4pass"
-        assert it.p4port == 'localhost:1666'
-        assert it.trust == 'my-trust'
-        assert it.username == 'myp4user'
-        assert it.retry == 20
-        assert it.timeout == 20
-        assert it.p4host == 'localhost'
-        assert it.allhosts
-    }
-    assertCred("p4-ticket-cred", org.jenkinsci.plugins.p4.credentials.P4TicketImpl){
-        assert it.description == "p4 ticket description"
-        assert it.p4port == 'localhost:1666'
-        assert it.trust == 'my-trust'
-        assert it.username == 'myp4user'
-        assert it.retry == 20
-        assert it.timeout == 20
-        assert it.p4host == 'localhost'
-        assert it.ticketValue == 'myp4pass'
-    }
     assertCred('dymamic-username-password', com.cloudbees.plugins.credentials.impl.UsernamePasswordCredentialsImpl){
         assert it.description == "description"
         assert it.username == "username-dynamic"
         assert it.password.toString() == "password"
     }
-    assertCred("dynamic-p4-ticket-cred", org.jenkinsci.plugins.p4.credentials.P4TicketImpl){
-        assert it.description == "p4 ticket description"
-        assert it.p4port == 'localhost:1666'
-        assert it.trust == 'my-trust'
-        assert it.username == 'myp4user'
-        assert it.retry == 20
-        assert it.timeout == 20
-        assert it.p4host == 'localhost'
-        assert it.ticketValue == 'myp4pass'
+    assertCred("dynamic-class-name", com.cloudbees.plugins.credentials.impl.UsernamePasswordCredentialsImpl){
+        assert it.description == "by class name"
+        assert it.username == "username-class"
     }
 }
 testCreds()

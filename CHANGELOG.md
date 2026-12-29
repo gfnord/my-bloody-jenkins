@@ -1,6 +1,8 @@
 ## Changelog
 
 ## Unreleased
+* Added `matrix-auth`, `robot`, `Office-365-Connector` and `rebuild` to `plugins.txt` (72 → 76 plugins). Image tag `2.580.3-1`, chart version `1.0.3`.
+* The `credentials`, `security`, `clouds` and `seed_jobs` handlers now work with only the plugins in the image. They failed to compile on a new `JENKINS_HOME`, so no credentials, permissions, clouds or jobs were configured. Removed support for plugins the image does not ship: LDAP and Active Directory realms, Docker clouds, `gitlab-api-token`, `p4-pass` and `p4-ticket` credentials, and the Artifactory job trigger.
 * Bumped Jenkins LTS pin: `2.580.2` → `2.580.3` (LTS_VERSION.txt, Dockerfile FROM_TAG, chart appVersion and default image tag, README, docs). Chart version `1.0.1` → `1.0.2`.
 * Updated 30 of the 72 plugins in `plugins.txt`. Fixes published security advisories in `workflow-cps` (SECURITY-4152), `script-security` (SECURITY-4278), `configuration-as-code` (SECURITY-4429), `git` (SECURITY-3675, -3680), `git-client` (SECURITY-3807, -4266), and `pipeline-input-step` (SECURITY-3715).
 * Updated gosu `1.17` → `1.20` and envconsul `0.13.2` → `0.14.1`. Both downloads are now pinned by SHA-256 build args, and TLS certificates are verified: the `CURL_OPTIONS` build arg, which defaulted to `curl -k`, is gone.

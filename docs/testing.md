@@ -76,7 +76,7 @@ Each test follows the pattern:
 | Sanity | - | Plugin health check, no failed plugins |
 | ConfigurationAsCode | configuration_as_code | JCasC snippets applied |
 | Security | security | Realm, permissions, security options |
-| Clouds | clouds | ECS/Kubernetes/Docker cloud configs |
+| Clouds | clouds | Kubernetes cloud config |
 | Creds | credentials | All credential types created |
 | Tools | tools | Tool installations configured |
 | EnvironmentVars | environment | Global env vars set |
@@ -146,7 +146,7 @@ Located in `tests/groovy/`, organized by test suite:
 - Load the config YAML fixture
 - Call the handler's `setup()` method
 - Assert against Jenkins instance state (realms, credentials, clouds, etc.)
-- Example: `SecurityConfigTest.groovy` validates LDAP realm properties, AD configuration, SAML settings
+- Example: `SecurityConfigTest.groovy` validates the Jenkins database realm, matrix permissions and security options
 
 **envconsul/**: Assertion scripts for Consul/Vault credentials:
 - `AssertCredsFromConsul.groovy` - Verifies credentials loaded from Consul KV

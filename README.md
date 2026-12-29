@@ -13,7 +13,7 @@ A re-distribution of the [official LTS Jenkins Docker image](https://hub.docker.
 - **Live reload**: configuration changes are watched and re-applied without restarting Jenkins.
 - **Multiple data sources**: file, HTTP, environment variable, Kubernetes ConfigMap, Kubernetes Secret. Deep-merged top to bottom.
 - **Secret substitution**: `${VAR}` expansion from env, files, Consul, or Vault (via envconsul).
-- **Curated plugins**: 72 plugins covering Kubernetes + Docker clouds, Git, credentials, Slack, JCasC, pipeline core. See [`plugins.txt`](./plugins.txt).
+- **Curated plugins**: 76 plugins covering the Kubernetes cloud, Git, credentials, matrix permissions, Slack, Office 365, Robot Framework, JCasC, pipeline core. See [`plugins.txt`](./plugins.txt).
 - **Custom config hook**: drop a `CustomConfig.groovy` into the image for handlers this fork doesn't ship.
 
 Detailed design and configuration reference live in [`docs/`](./docs):
@@ -69,7 +69,7 @@ helm upgrade jenkins oci://ghcr.io/gfnord/charts/my-bloody-jenkins \
   -f values.yaml
 ```
 
-Chart defaults point at `gfnord/my-bloody-jenkins:2.580.3`. Override `image.tag` to pin a different build. See [`chart/values.yaml`](./chart/values.yaml) for the full values schema.
+Chart defaults point at `gfnord/my-bloody-jenkins:2.580.3-1`. Override `image.tag` to pin a different build. See [`chart/values.yaml`](./chart/values.yaml) for the full values schema.
 
 ## Releases
 
@@ -103,7 +103,7 @@ This fork tracks `odavid/my-bloody-jenkins` with the following intentional diver
 
 - **Jenkins LTS**: pinned to `2.580.3` (JDK 21)
 - **JDK**: the base image's JDK is replaced with Amazon Corretto `21.0.13.1.2` (fixes CVE-2026-114938). Version and SHA-256 are build args in the `Dockerfile`
-- **Plugins trimmed**: 213 → 72, scoped to Kubernetes + Git + Docker + Slack + JCasC. Removed: BlueOcean, unused SCM integrations, unused auth realms, unused build tools, unused reporting, unused UI extras.
+- **Plugins trimmed**: 213 → 76, scoped to Kubernetes + Git + Docker + Slack + JCasC. Removed: BlueOcean, unused SCM integrations, unused auth realms, unused build tools, unused reporting, unused UI extras.
 - **AWS removed**: no Amazon ECS cloud, no AWS credentials, no `aws-java-sdk-*` plugins, no `boto3`/`awscli` in the image, no `s3://` config source.
 - **Helm chart vendored**: `chart/` ships in this repo; push it to `ghcr.io/gfnord/charts/my-bloody-jenkins` manually when cutting a release. No `helm repo add odavid ...` required.
 - **No CI**: image and chart are built and published manually from a local checkout (see `publish.sh`, `Makefile`, and [docs/deployment.md](./docs/deployment.md)).

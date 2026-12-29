@@ -3,7 +3,7 @@
 ## Override image
 image:
   repository: gfnord/my-bloody-jenkins
-  tag: 2.580.3
+  tag: 2.580.3-1
   pullPolicy: IfNotPresent
   imagePullSecrets:
 ########################################################

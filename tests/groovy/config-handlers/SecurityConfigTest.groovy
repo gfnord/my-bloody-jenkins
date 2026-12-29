@@ -4,149 +4,6 @@ import hudson.util.Secret
 handler = 'Security'
 configHandler = evaluate(new File("/usr/share/jenkins/config-handlers/${handler}Config.groovy"))
 
-def testGoogleLogin(){
-	def config = new Yaml().load("""
-realmConfig:
-  clientId: client-id
-  clientSecret: client-secret
-  domain: domain.com
-""")
-    def googleOAuth2Realm = configHandler.setupGoogleOAuth2(config)
-    assert googleOAuth2Realm instanceof org.jenkinsci.plugins.googlelogin.GoogleOAuth2SecurityRealm
-    assert googleOAuth2Realm.clientId == "client-id"
-    assert googleOAuth2Realm.clientSecret.toString() == "client-secret"
-    assert googleOAuth2Realm.domain == "domain.com"
-}
-
-def testSaml(){
-	def config = new Yaml().load("""
-realmConfig:
-  idpMetadataConfiguration:
-    xml: |-
-      <xml></xml>
-    url: http://xxx.yyy
-    period: 10
-  displayNameAttributeName: displayName
-  groupsAttributeName: group
-  maximumAuthenticationLifetime: 10
-  usernameAttributeName: user
-  emailAttributeName: email
-  logoutUrl: http://logout
-  usernameCaseConversion: lowercase
-  binding: "urn:oasis:names:tc:SAML:2.0:bindings:HTTP-POST"
-  samlCustomAttributes:
-  - name: xxx
-    displayName: wierdxxx
-    \$class: Attribute
-""")
-    def samlRealm = configHandler.setupSaml(config)
-    assert samlRealm instanceof org.jenkinsci.plugins.saml.SamlSecurityRealm
-    assert samlRealm.idpMetadataConfiguration.xml == '<xml></xml>'
-    assert samlRealm.idpMetadataConfiguration.url == 'http://xxx.yyy'
-    assert samlRealm.idpMetadataConfiguration.period == 10
-    assert samlRealm.displayNameAttributeName == 'displayName'
-    assert samlRealm.maximumAuthenticationLifetime == 10
-    assert samlRealm.usernameAttributeName == 'user'
-    assert samlRealm.emailAttributeName == 'email'
-    assert samlRealm.logoutUrl == 'http://logout'
-    assert samlRealm.usernameCaseConversion == 'lowercase'
-    assert samlRealm.binding == 'urn:oasis:names:tc:SAML:2.0:bindings:HTTP-POST'
-    assert samlRealm.samlCustomAttributes == [new org.jenkinsci.plugins.saml.conf.Attribute('xxx', 'wierdxxx')]
-}
-
-
-def testLdap(){
-	def config = new Yaml().load("""
-groupMembershipAttribute: memberOf
-server: ldap.mydomain.com
-rootDN: DC=mydomain,DC=com
-userSearchBase: OU=users,DC=mydomain,DC=com
-userSearchFilter: CN={1}
-groupSearchBase: OU=groups,DC=mydomain,DC=com
-groupSearchFilter: CN={1}
-managerDN: CN=search,OU=users,DC=mydomain,DC=com
-managerPassword: xxxxxx
-inhibitInferRootDN: true
-disableMailAddressResolver: true
-connectTimeout: 6000
-readTimeout: 100000
-displayNameAttr: displayName
-emailAttr: email
-""")
-    def ldapRealm = configHandler.setupLdap(config)
-    assert ldapRealm instanceof hudson.security.LDAPSecurityRealm
-    def ldapConfig = ldapRealm.configurations[0]
-    assert ldapConfig.server == 'ldap.mydomain.com'
-    assert ldapConfig.rootDN == 'DC=mydomain,DC=com'
-    assert ldapConfig.userSearchBase == 'OU=users,DC=mydomain,DC=com'
-    assert ldapConfig.userSearch == 'CN={1}'
-    assert ldapConfig.groupSearchBase == 'OU=groups,DC=mydomain,DC=com'
-    assert ldapConfig.groupSearchFilter == 'CN={1}'
-    assert ldapConfig.managerDN == 'CN=search,OU=users,DC=mydomain,DC=com'
-    assert ldapConfig.managerPassword == 'xxxxxx'
-    assert ldapConfig.inhibitInferRootDN
-    assert ldapRealm.disableMailAddressResolver
-    assert ldapRealm.environmentProperties.find{it.name == 'com.sun.jndi.ldap.connect.timeout'}.value == '6000'
-    assert ldapRealm.environmentProperties.find{it.name == 'com.sun.jndi.ldap.read.timeout'}.value == '100000'
-    assert ldapConfig.displayNameAttributeName == 'displayName'
-    assert ldapConfig.mailAddressAttributeName == 'email'
-}
-
-
-def testActiveDirectory(){
-	def config = new Yaml().load("""
-domains:
-  - name: my-domain.com
-    servers:
-      - dc1.com
-      - dc2.com
-    site: site
-    bindName: my-domain.com\\search
-    bindPassword: password
-    tlsConfiguration: TRUST_ALL_CERTIFICATES
-groupLookupStrategy: RECURSIVE
-removeIrrelevantGroups: true
-customDomain: true
-cache:
-  size: 400
-  ttl: 400
-startTls: true
-jenkinsInternalUser: admin
-""")
-    def realm = configHandler.setupActiveDirectory(config)
-    assert realm instanceof hudson.plugins.active_directory.ActiveDirectorySecurityRealm
-    def adDomain = realm.domains[0]
-    assert adDomain.name == 'my-domain.com'
-    assert adDomain.servers == 'dc1.com:3268,dc2.com:3268'
-    assert adDomain.site == 'site'
-    assert adDomain.bindName == 'my-domain.com\\search'
-    assert adDomain.bindPassword.toString() == 'password'
-    assert adDomain.tlsConfiguration == hudson.plugins.active_directory.TlsConfiguration.TRUST_ALL_CERTIFICATES
-    assert realm.groupLookupStrategy == hudson.plugins.active_directory.GroupLookupStrategy.RECURSIVE
-    assert realm.cache.size == 400
-    assert realm.cache.ttl == 400
-    assert realm.startTls
-    assert realm.internalUsersDatabase.jenkinsInternalUser == 'admin'
-}
-
-def testGithubLogin(){
-  def config = new Yaml().load("""
-realmConfig:
-  githubWebUri: https://github.com
-  githubApiUri: https://api.github.com
-  clientID: client-id
-  clientSecret: client-secret
-  oauthScopes: read:org
-""")
-    def githubOAuth2Realm = configHandler.setupGithubOAuth2(config)
-    assert githubOAuth2Realm instanceof org.jenkinsci.plugins.GithubSecurityRealm
-    assert githubOAuth2Realm.githubWebUri == "https://github.com"
-    assert githubOAuth2Realm.githubApiUri == "https://api.github.com"
-    assert githubOAuth2Realm.clientID == "client-id"
-    assert githubOAuth2Realm.clientSecret.toString() == "client-secret"
-    assert githubOAuth2Realm.oauthScopes.toString() == "read:org"
-}
-
 def testAuthorizationStrategy(){
 	def config = new Yaml().load("""
 permissions:
@@ -181,20 +38,17 @@ unsecureStrategy: true
 def testSecurityOptions(){
     def config = new Yaml().load("""
 preventCSRF: false
-enableScriptSecurityForDSL: true
 disableRememberMe: true
 sshdEnabled: true
 """
     )
     configHandler.setupSecurityOptions(config)
     assert !jenkins.model.Jenkins.instance.crumbIssuer
-    assert jenkins.model.GlobalConfiguration.all().get(javaposse.jobdsl.plugin.GlobalJobDslSecurityConfiguration).useScriptSecurity
     assert jenkins.model.Jenkins.instance.disableRememberMe
     assert org.jenkinsci.main.modules.sshd.SSHD.get().port == 16022
 
     configHandler.setupSecurityOptions(null)
     assert jenkins.model.Jenkins.instance.crumbIssuer && jenkins.model.Jenkins.instance.crumbIssuer.excludeClientIPFromCrumb
-    assert !jenkins.model.GlobalConfiguration.all().get(javaposse.jobdsl.plugin.GlobalJobDslSecurityConfiguration).useScriptSecurity
     assert !jenkins.model.Jenkins.instance.disableRememberMe
     assert org.jenkinsci.main.modules.sshd.SSHD.get().port == -1
 
@@ -267,11 +121,6 @@ markupFormatter:
     assert jenkins.model.Jenkins.instance.markupFormatter.disableSyntaxHighlighting
 }
 
-testGoogleLogin()
-testSaml()
-testLdap()
-testActiveDirectory()
-testGithubLogin()
 testAuthorizationStrategy()
 testUnsecureAuthorizationStrategy()
 testSecurityOptions()

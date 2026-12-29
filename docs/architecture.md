@@ -37,9 +37,9 @@ my-bloody-jenkins/
 ├── config-handlers/           # Groovy scripts handling each YAML config section
 │   ├── GeneralConfig.groovy          # Executors, workspace dir, quiet mode, URL
 │   ├── ProxyConfig.groovy            # HTTP proxy settings
-│   ├── SecurityConfig.groovy         # Auth realms (LDAP/AD/SAML/OAuth/DB)
+│   ├── SecurityConfig.groovy         # Auth realms (DB/SAML/OAuth)
 │   ├── CredsConfig.groovy            # Credentials (text/file/userpass/ssh/cert)
-│   ├── CloudsConfig.groovy           # Cloud providers (Docker/Kubernetes)
+│   ├── CloudsConfig.groovy           # Cloud providers (Kubernetes)
 │   ├── EnvironmentVarsConfig.groovy  # Global environment variables
 │   ├── RemoveMasterEnvVarsConfig.groovy  # Hide secrets from System Info
 │   ├── ToolsConfig.groovy            # JDK/Ant/Maven/Gradle/SonarQube/Golang

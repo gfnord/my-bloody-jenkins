@@ -65,7 +65,7 @@ The order matters because some handlers depend on others being configured first:
 | 5 | ConfigurationAsCodeConfig | `configuration_as_code` | Mixed-mode JCasC snippets |
 | 6 | CredsConfig | `credentials` | Create credentials (needed by subsequent handlers) |
 | 7 | SecurityConfig | `security` | Auth realm, permissions, security options |
-| 8 | CloudsConfig | `clouds` | Docker/ECS/Kubernetes slave clouds |
+| 8 | CloudsConfig | `clouds` | Kubernetes agent clouds |
 | 9 | NotifiersConfig | `notifiers` | Mail, Slack notifications |
 | 10 | ToolsConfig | `tools` | JDK, Maven, Ant, Gradle, etc. |
 | 11 | ArtifactoryConfig | `artifactory` | JFrog Artifactory servers |

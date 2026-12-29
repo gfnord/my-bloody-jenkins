@@ -1,3 +1,4 @@
+Office-365-Connector:5.4.0
 ansicolor:562.v03df559b_e475
 apache-httpcomponents-client-4-api:4.5.14-269.vfa_2321039a_83
 apache-httpcomponents-client-5-api:5.7-214.v2c6ecd1b_09e1
@@ -38,6 +39,7 @@ kubernetes:4568.v451eb_61b_83ea_
 kubernetes-client-api:7.3.1-256.v788a_0b_787114
 kubernetes-credentials:207.v492f58828b_ed
 mailer:534.v1b_36f5864073
+matrix-auth:3.3.1
 okhttp-api:5.5.0-242.v1482d48d3ea_3
 pipeline-build-step:609.v509153b_3e9ed
 pipeline-groovy-lib:822.vc95f70dea_db_7
@@ -51,6 +53,8 @@ pipeline-stage-tags-metadata:2.2296.vdf475b_647b_d8
 pipeline-stage-view:2.41
 plain-credentials:199.v9f8e1f741799
 plugin-util-api:7.1456.v5eea_17588b_b_4
+rebuild:344.v805899551b_13
+robot:6.4.0
 scm-api:732.v830c71a_cfed3
 script-security:1436.1438.v3dc5ef7d16f2
 slack:862.v5d6f391091f6

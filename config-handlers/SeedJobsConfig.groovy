@@ -71,10 +71,6 @@ def seedJobConfig(config){
                     return new hudson.triggers.SCMTrigger(expression)
                 case 'periodic':
                     return new hudson.triggers.TimerTrigger(expression)
-                case 'artifactory':
-                    trigger = new org.jfrog.hudson.trigger.ArtifactoryTrigger(expression.path, expression.schedule)
-                    trigger.details = new org.jfrog.hudson.ServerDetails(expression.serverId, null, null, null, null, null)
-                    return trigger
                 default:
                     return null
             }

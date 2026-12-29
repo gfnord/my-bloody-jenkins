@@ -16,46 +16,6 @@ def asBoolean(value, defaultValue=false){
     return value != null ? value.toBoolean() : defaultValue
 }
 
-def p4PassCred(config) {
-    config.with{
-        def p4cred = new org.jenkinsci.plugins.p4.credentials.P4PasswordImpl(
-            CredentialsScope.GLOBAL,
-            id,
-            description,
-            p4port,
-            asBoolean(ssl) ? new org.jenkinsci.plugins.p4.credentials.TrustImpl(trust) : null,
-            username,
-            retry?.toString(),
-            timeout?.toString(),
-            p4host,
-            password
-        )
-        p4cred.allhosts = asBoolean(allhosts)
-        return p4cred
-    }
-}
-
-def p4TicketCred(config) {
-    config.with{
-        return new org.jenkinsci.plugins.p4.credentials.P4TicketImpl(
-            CredentialsScope.GLOBAL,
-            id,
-            description,
-            p4port,
-            asBoolean(ssl) ? new org.jenkinsci.plugins.p4.credentials.TrustImpl(trust) : null,
-            username,
-            retry?.toString(),
-            timeout?.toString(),
-            p4host,
-            new org.jenkinsci.plugins.p4.credentials.TicketModeImpl(
-                ticketValue ? 'ticketValueSet' : ticketPath ? 'ticketPathSet' : null,
-                ticketValue,
-                ticketPath
-            )
-        )
-    }
-}
-
 def sshKeyCred(config) {
     config.with{
         def keySource = null
@@ -131,17 +91,6 @@ def certCred(config){
     }
 }
 
-def gitlabApiToken(config){
-    config.with{
-        return new com.dabsquared.gitlabjenkins.connection.GitLabApiTokenImpl(
-            CredentialsScope.GLOBAL,
-            id,
-            description,
-            Secret.fromString(text),
-        )
-    }
-}
-
 def tryCreateDynamicCred(config){
     def type = config.type
     def klass
@@ -212,12 +161,6 @@ def setup(config){
                 return sshKeyCred(credConfig)
             case 'cert':
                 return certCred(credConfig)
-            case 'gitlab-api-token':
-                return gitlabApiToken(credConfig)
-            case 'p4-pass':
-                return p4PassCred(credConfig)
-            case 'p4-ticket':
-                return p4TicketCred(credConfig)
             default:
                 return tryCreateDynamicCred(credConfig)
         }

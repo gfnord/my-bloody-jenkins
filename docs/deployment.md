@@ -63,14 +63,16 @@ For a versioned release, `publish.sh` builds and pushes **9 images**:
 
 ### Bundled Plugins (`plugins.txt`)
 
-213+ plugins are pinned in `plugins.txt` and installed at build time via `jenkins-plugin-cli`. Key plugin categories:
+76 plugins are pinned in `plugins.txt` and installed with their dependencies at build time via `jenkins-plugin-cli`. Key plugin categories:
 
-- **Cloud**: docker-plugin, kubernetes
-- **SCM**: git, git-client, subversion, gitlab-plugin, github-branch-source
+- **Cloud**: kubernetes
+- **SCM**: git, git-client
 - **Pipeline**: workflow-aggregator, pipeline-stage-view, pipeline-model-definition
-- **Security**: ldap, active-directory, saml, google-login, github-oauth
-- **Integration**: artifactory, sonar, jira, slack, checkmarx
-- **UI**: blueocean, configuration-as-code
+- **Security**: matrix-auth, credentials, script-security
+- **Integration**: slack, Office-365-Connector, robot
+- **Other**: configuration-as-code, rebuild
+
+Jenkins never deletes plugins from an existing `JENKINS_HOME`: plugins removed from this list stay there, without updates, until you delete them from `$JENKINS_HOME/plugins`.
 
 ### Updating Plugins
 

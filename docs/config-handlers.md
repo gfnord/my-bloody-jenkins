@@ -55,13 +55,11 @@ proxy:
 **Config key**: `security`
 **File**: `config-handlers/SecurityConfig.groovy` (largest handler)
 
-Supports 6 authentication realms:
+Supports 4 authentication realms. The image ships only what `jenkins_database` needs; add the plugin yourself (`JENKINS_ENV_PLUGINS`) for the others:
 
 | Realm | Config Value | Plugin |
 |-------|-------------|--------|
 | Jenkins DB | `jenkins_database` | Built-in |
-| LDAP | `ldap` | Built-in |
-| Active Directory | `active_directory` | active-directory plugin |
 | SAML | `saml` | saml plugin |
 | Google OAuth | `google` | google-login plugin |
 | GitHub OAuth | `github` | github-oauth plugin |
@@ -70,7 +68,7 @@ Each realm has its own set of required config properties (see README for full ex
 
 **Additional features**:
 - Matrix-based authorization via `permissions:` section (user/group → permission ID list)
-- Security options: CSRF, script security, Remember Me, SSHD (port 16022), markup formatter
+- Security options: CSRF, Job DSL script security (if the job-dsl plugin is installed), Remember Me, SSHD (port 16022), markup formatter
 - User creation for Jenkins DB realm (`users:` list)
 - Admin user injected from `JENKINS_ENV_ADMIN_USER`
 
@@ -86,7 +84,6 @@ Creates credentials in the global domain. Each top-level key is the credential I
 - `userpass` - Username/password pair
 - `sshkey` - SSH private key (PEM text, base64, or fileOnMaster path)
 - `cert` - PKCS12 certificate (base64 or fileOnMaster path)
-- `gitlab-api-token` - GitLab API token
 
 **Dynamic credentials**: If `type` is not a built-in name, the handler attempts to:
 1. Use it as a fully-qualified class name (`org.jenkinsci.plugins.p4.credentials.P4TicketImpl`)
@@ -100,17 +97,6 @@ Uses `DescribableModel` for instantiation, requiring `@DataBoundConstructor` / `
 
 Configures agent cloud providers. Each top-level key is the cloud name.
 
-**Docker cloud** (`type: docker`):
-- Templates with JNLP slave images, labels, volume mounts, env vars
-- Pull strategies: `PULL_LATEST` (default), `PULL_ALWAYS`, `PULL_NEVER`
-- Instance cap, JVM args, node usage mode
-
-**Amazon ECS** (`type: ecs`):
-- Credentials, region, cluster ARN
-- Fargate support (subnets, security groups, assign public IP, execution role)
-- Task placement strategies, task roles
-- Memory/CPU reservations, volumes, environment, tags
-
 **Kubernetes** (`type: kubernetes`):
 - Server URL, namespace, direct connection, WebSocket support
 - Pod templates with labels, resources (requests/limits), volumes
@@ -118,7 +104,7 @@ Configures agent cloud providers. Each top-level key is the cloud name.
 - Custom YAML merge into pod manifest
 - Idle retention, connect timeout, max requests per host
 
-All cloud types support `JENKINS_IP_FOR_SLAVES` injection for proper JNLP routing behind load balancers.
+`JENKINS_IP_FOR_SLAVES` is injected as the Jenkins URL for proper JNLP routing behind load balancers.
 
 ### EnvironmentVarsConfig
 **Config key**: `environment`
@@ -173,7 +159,7 @@ Creates global pipeline libraries. Each key is the library name with:
 Creates pipeline seed jobs that execute JobDSL scripts. Each key is the job name:
 - `source.remote/branch/credentialsId` - Git source
 - `pipeline` - Path to pipeline script in repo
-- `triggers` - SCM polling, periodic, Artifactory triggers
+- `triggers` - SCM polling, periodic
 - `executeWhen` - `always`, `firstTimeOnly`, or `never`
 - `concurrentBuild` - Allow concurrent builds (default false)
 - `parameters` - Job parameters (boolean, string, password, choice, text)

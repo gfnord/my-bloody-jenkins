@@ -1,12 +1,5 @@
 import hudson.model.Node
-import hudson.slaves.JNLPLauncher
-import hudson.plugins.sshslaves.SSHConnector
 import jenkins.model.Jenkins
-
-import com.nirima.jenkins.plugins.docker.*
-import com.nirima.jenkins.plugins.docker.launcher.*
-import com.nirima.jenkins.plugins.docker.strategy.*
-import io.jenkins.docker.connector.DockerComputerJNLPConnector
 
 import org.csanchez.jenkins.plugins.kubernetes.*
 import org.csanchez.jenkins.plugins.kubernetes.volumes.*
@@ -77,74 +70,6 @@ def parseContainerVolume(volume, closure){
         container_path,
         read_only
     )
-}
-
-def dockerCloud(config){
-    config.with{
-        def dockerCloud = new DockerCloud(
-            id,
-            new io.jenkins.docker.client.DockerAPI(
-                new org.jenkinsci.plugins.docker.commons.credentials.DockerServerEndpoint(
-                    dockerHostUri,
-                    credentialsId
-                )
-            ),
-            templates?.collect{ temp ->
-                def dockerTemplateBase = new DockerTemplateBase(
-                    temp.image,
-                )
-                dockerTemplateBase.pullCredentialsId = temp.pullCredentialsId?:''
-                dockerTemplateBase.dnsString = temp.dns?.join(' ')
-                dockerTemplateBase.network = temp.network?:''
-                dockerTemplateBase.dockerCommand = temp.command?:''
-                dockerTemplateBase.mountsString = temp.volumes?.join('\n')
-                dockerTemplateBase.volumesFromString = temp.volumesFrom?.join('\n')
-                dockerTemplateBase.environmentsString = temp.environment?.collect{k,v -> "${k}=${v}"}?.join("\n")
-                dockerTemplateBase.hostname = temp.hostname?:''
-                dockerTemplateBase.memoryLimit = asInt(temp.memory)
-                dockerTemplateBase.memorySwap = asInt(temp.memorySwap)
-                dockerTemplateBase.cpuShares = asInt(temp.cpu)
-                dockerTemplateBase.shmSize = asInt(temp.shmSize)
-                dockerTemplateBase.bindPorts = temp.ports?.join(' ') ?:''
-                dockerTemplateBase.bindAllPorts = asBoolean(temp.bindAllPorts)
-                dockerTemplateBase.privileged = asBoolean(temp.privileged)
-                dockerTemplateBase.tty = asBoolean(temp.tty)
-                dockerTemplateBase.macAddress = temp.macAddress
-                dockerTemplateBase.extraHostsString = temp.extraHosts?.join('\n') ?: ''
-
-                def dockerTemplate = new DockerTemplate(
-                    dockerTemplateBase,
-                    new DockerComputerJNLPConnector(),
-                    temp.labels?.join(' '),
-                    temp.remoteFs?:'',
-                    temp.instanceCap?.toString() ?: ""
-                )
-
-                if(temp.environment){
-                    dockerTemplate.nodeProperties = [
-                        new hudson.slaves.EnvironmentVariablesNodeProperty(
-                            temp.environment.collect{k,v -> new hudson.slaves.EnvironmentVariablesNodeProperty.Entry(k, v)}
-                        )
-                    ]
-                }
-
-                dockerTemplate.pullStrategy = temp.pullStrategy ? DockerImagePullStrategy.valueOf(temp.pullStrategy) : DockerImagePullStrategy.PULL_LATEST
-                dockerTemplate.mode = temp.mode ? Node.Mode.valueOf(temp.mode) : Node.Mode.EXCLUSIVE
-                dockerTemplate.connector.user = temp.jnlpUser ?: config.jnlpUser ?: ''
-                if(jenkinsUrl){
-                    dockerTemplate.connector.jenkinsUrl = jenkinsUrl
-                }
-                dockerTemplate.removeVolumes = asBoolean(temp.removeVolumes)
-                return dockerTemplate
-            }
-        )
-        dockerCloud.containerCap = asInt(containerCap, 100)
-        dockerCloud.dockerApi?.apiVersion = apiVersion?.toString() ?: ''
-        dockerCloud.dockerApi?.connectTimeout = asInt(connectTimeout)
-        dockerCloud.dockerApi?.hostname = dockerHostname
-        dockerCloud.exposeDockerHost = asBoolean(exposeDockerHost, true)
-        return dockerCloud
-    }
 }
 
 def kubernetesCloud(config){
@@ -246,8 +171,6 @@ def setup(config){
         def cloudConfig = [id: k] << v
         cloudConfig.jenkinsUrl = jenkinsUrl && (cloudConfig.jenkinsUrl == null) ? jenkinsUrl : cloudConfig.jenkinsUrl
         switch(v.type){
-            case 'docker':
-                return dockerCloud(cloudConfig)
             case 'kubernetes':
                 return kubernetesCloud(cloudConfig)
         }
