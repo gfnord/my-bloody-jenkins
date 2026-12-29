@@ -1,6 +1,11 @@
 ## Changelog
 
 ## Unreleased
+* Bumped Jenkins LTS pin: `2.580.2` → `2.580.3` (LTS_VERSION.txt, Dockerfile FROM_TAG, chart appVersion and default image tag, README, docs). Chart version `1.0.1` → `1.0.2`.
+* Updated 30 of the 72 plugins in `plugins.txt`. Fixes published security advisories in `workflow-cps` (SECURITY-4152), `script-security` (SECURITY-4278), `configuration-as-code` (SECURITY-4429), `git` (SECURITY-3675, -3680), `git-client` (SECURITY-3807, -4266), and `pipeline-input-step` (SECURITY-3715).
+* Updated gosu `1.17` → `1.20` and envconsul `0.13.2` → `0.14.1`. Both downloads are now pinned by SHA-256 build args, and TLS certificates are verified: the `CURL_OPTIONS` build arg, which defaulted to `curl -k`, is gone.
+* The build now applies pending OS package updates on top of the base image.
+* Tests run against `gfnord/my-bloody-jenkins`, the image the Makefile builds, instead of `odavid/my-bloody-jenkins`, and use the CLI's `-http` transport, since Jenkins rejects the default WebSocket one with a 403.
 * Bumped Jenkins LTS pin: `2.555.3` → `2.580.2` (LTS_VERSION.txt, Dockerfile FROM_TAG, chart appVersion and default image tag, README, docs). Chart version `1.0.0` → `1.0.1`.
 * Replaced the base image's JDK with Amazon Corretto `21.0.13.1.2`, which fixes CVE-2026-114938 (Java4Shell, heap overflow in the HotSpot Base64 intrinsic on AVX-512 VBMI CPUs). The tarball is pinned by version and SHA-256 build args (`linux-x64` on Debian, `alpine-linux-x64` on Alpine). The build fails if `java -version` does not report that version.
 * Updated 42 of the 72 plugins in `plugins.txt` to the latest stable versions (`get-latest-plugins.py`). The old pins no longer resolved (transitive dependencies needed newer `plugin-util-api`, `bootstrap5-api`, `checks-api`, `script-security`, `commons-lang3-api`), and several carried Jenkins security advisories: `workflow-multibranch` (SECURITY-3729), `git-client` (SECURITY-3723), `pipeline-groovy-lib` (SECURITY-3727, -3815, -3796), `credentials-binding` (SECURITY-3790), `pipeline-build-step` (SECURITY-3870), `workflow-cps` (SECURITY-3677).

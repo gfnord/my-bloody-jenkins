@@ -1,6 +1,6 @@
 services:
   jenkins:
-    image: odavid/my-bloody-jenkins
+    image: gfnord/my-bloody-jenkins
     platform: linux/amd64
     ports:
       - "8080:8080"

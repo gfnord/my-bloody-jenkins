@@ -14,6 +14,6 @@ fi
 
 echo "Running test $1"
 java -jar /tmp/jenkins-cli.jar \
-    -s http://localhost:8080/ $AUTH_ARG \
+    -s http://localhost:8080/ -http $AUTH_ARG \
     groovy = < "$1"
 echo "Running test $1... done"

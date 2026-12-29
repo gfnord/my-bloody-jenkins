@@ -52,7 +52,7 @@ Shared functions used across all test suites:
 
 Downloads `jenkins-cli.jar` from the running Jenkins instance and executes Groovy scripts via:
 ```bash
-java -jar jenkins-cli.jar -s http://localhost:8080/ -auth <user>:<token> groovy = < script.groovy
+java -jar jenkins-cli.jar -s http://localhost:8080/ -http -auth <user>:<token> groovy = < script.groovy
 ```
 
 Uses the admin API token stored in `/dev/shm/.api-token`.

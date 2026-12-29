@@ -1,8 +1,12 @@
-ARG FROM_TAG=2.580.2-jdk21
+ARG FROM_TAG=2.580.3-jdk21
 
 FROM jenkins/jenkins:${FROM_TAG}
 
-ARG GOSU_VERSION=1.17
+# SHA-256 values come from each project's SHA256SUMS file; bump them with the version.
+ARG GOSU_VERSION=1.20
+ARG GOSU_SHA256=b1892636c281590f34bc63c1118f058cd9de66c4ea463772e3909672d8b302ac
+ARG ENVCONSUL_VERSION=0.14.1
+ARG ENVCONSUL_SHA256=e975c6628207d4efc08ad218664357197da7098b928c1c21fdce1b4a694aea4c
 
 # Replace the base image's JDK with Amazon Corretto. 21.0.13.1.2 fixes CVE-2026-114938
 # (Java4Shell, Base64 intrinsic heap overflow on AVX-512 CPUs). Version and SHA-256 values
@@ -29,23 +33,23 @@ USER jenkins
 
 # Install plugins
 COPY plugins.txt /usr/share/jenkins/ref/
-
-## Issue with jenkins update site and letsencrypt cert. Using -k for the time being
-ARG CURL_OPTIONS=-sSfLk
 RUN jenkins-plugin-cli -f /usr/share/jenkins/ref/plugins.txt
 
 # Using root to install and run entrypoint.
 # We will change the user to jenkins using gosu
 USER root
 
+# The base image is only rebuilt per Jenkins release, so also pull in OS fixes published since.
 RUN \
      # alpine - Install pip and shadow for usermod
      if [ -f /etc/alpine-release ] ; then \
+          apk upgrade --no-cache && \
           apk add --no-cache shadow python3 py3-setuptools py3-pip \
           ; \
      # debian - Install pip
      elif [ -f /etc/debian_version ] ; then \
           apt-get update -y && \
+          apt-get upgrade -y --no-install-recommends && \
           apt-get install -y --no-install-recommends python3 python3-setuptools python3-pip && \
           rm -rf /var/lib/apt/lists/* \
           ; \
@@ -54,12 +58,14 @@ RUN \
 RUN  pip3 install --break-system-packages --no-cache-dir wheel \
   && pip3 install --break-system-packages --no-cache-dir PyYAML six requests
 
-RUN curl $CURL_OPTIONS https://releases.hashicorp.com/envconsul/0.13.2/envconsul_0.13.2_linux_amd64.zip -o /tmp/envconsul.zip && \
+RUN curl -sSfL -o /tmp/envconsul.zip https://releases.hashicorp.com/envconsul/${ENVCONSUL_VERSION}/envconsul_${ENVCONSUL_VERSION}_linux_amd64.zip && \
+    echo "${ENVCONSUL_SHA256}  /tmp/envconsul.zip" | sha256sum -c - && \
     unzip -d /usr/bin /tmp/envconsul.zip && \
     chmod +x /usr/bin/envconsul && \
     rm /tmp/envconsul.zip
 
-RUN curl $CURL_OPTIONS -o /usr/bin/gosu https://github.com/tianon/gosu/releases/download/${GOSU_VERSION}/gosu-amd64 && \
+RUN curl -sSfL -o /usr/bin/gosu https://github.com/tianon/gosu/releases/download/${GOSU_VERSION}/gosu-amd64 && \
+     echo "${GOSU_SHA256}  /usr/bin/gosu" | sha256sum -c - && \
      chmod +x /usr/bin/gosu
 
 # Separate between JENKINS_HOME and WORKSPACE dir. Best if we use NFS for JENKINS_HOME

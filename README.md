@@ -3,7 +3,7 @@
 [![Docker Pulls](https://img.shields.io/docker/pulls/gfnord/my-bloody-jenkins.svg)](https://hub.docker.com/r/gfnord/my-bloody-jenkins/)
 [![Changelog](https://img.shields.io/github/v/tag/gfnord/my-bloody-jenkins?label=changelog)](https://github.com/gfnord/my-bloody-jenkins/blob/master/CHANGELOG.md)
 
-> **Fork notice**: This is the `gfnord` fork of [odavid/my-bloody-jenkins](https://github.com/odavid/my-bloody-jenkins), pinned to Jenkins LTS `2.580.2` on Amazon Corretto 21 (`21.0.13.1.2`, replacing the base image's JDK). It vendors its own Helm chart. There is no CI; the image and chart are built and published manually.
+> **Fork notice**: This is the `gfnord` fork of [odavid/my-bloody-jenkins](https://github.com/odavid/my-bloody-jenkins), pinned to Jenkins LTS `2.580.3` on Amazon Corretto 21 (`21.0.13.1.2`, replacing the base image's JDK). It vendors its own Helm chart. There is no CI; the image and chart are built and published manually.
 
 ## What's in the Box?
 
@@ -30,8 +30,8 @@ Detailed design and configuration reference live in [`docs/`](./docs):
 
 ```sh
 podman login -u gfnord docker.io
-podman build -t gfnord/my-bloody-jenkins:2.580.2 .
-podman push gfnord/my-bloody-jenkins:2.580.2
+podman build -t gfnord/my-bloody-jenkins:2.580.3 .
+podman push gfnord/my-bloody-jenkins:2.580.3
 ```
 
 Ensure `unqualified-search-registries = ["docker.io"]` is set in `/etc/containers/registries.conf`. For Make targets (`build-all`, `test-all`, `release`), see [docs/deployment.md](./docs/deployment.md#make-targets).
@@ -69,16 +69,16 @@ helm upgrade jenkins oci://ghcr.io/gfnord/charts/my-bloody-jenkins \
   -f values.yaml
 ```
 
-Chart defaults point at `gfnord/my-bloody-jenkins:2.580.2`. Override `image.tag` to pin a different build. See [`chart/values.yaml`](./chart/values.yaml) for the full values schema.
+Chart defaults point at `gfnord/my-bloody-jenkins:2.580.3`. Override `image.tag` to pin a different build. See [`chart/values.yaml`](./chart/values.yaml) for the full values schema.
 
 ## Releases
 
 Docker images are pushed to [Docker Hub](https://hub.docker.com/r/gfnord/my-bloody-jenkins/) and [GHCR](https://github.com/gfnord/my-bloody-jenkins/pkgs/container/my-bloody-jenkins).
 
-Each release is a git tag `v$LTS_VERSION-$INCREMENT` (e.g. `v2.580.2-306`). For each tag, the following image tags are produced:
+Each release is a git tag `v$LTS_VERSION-$INCREMENT` (e.g. `v2.580.3-306`). For each tag, the following image tags are produced:
 
-- `2.580.2-306` — exact release
-- `2.580.2` — latest release for that LTS line
+- `2.580.3-306` — exact release
+- `2.580.3` — latest release for that LTS line
 - `lts` — latest LTS release
 
 Per-variant suffixes: `-debian`, `-jdk21`. Master commits are tagged `latest`, `debian`, `jdk21`.
@@ -86,8 +86,8 @@ Per-variant suffixes: `-debian`, `-jdk21`. Master commits are tagged `latest`, `
 ```bash
 docker pull gfnord/my-bloody-jenkins:lts             # latest LTS (alpine)
 docker pull gfnord/my-bloody-jenkins:lts-jdk21        # latest LTS (jdk21)
-docker pull gfnord/my-bloody-jenkins:2.580.2          # latest 2.580.2
-docker pull gfnord/my-bloody-jenkins:v2.580.2-306     # pinned release
+docker pull gfnord/my-bloody-jenkins:2.580.3          # latest 2.580.3
+docker pull gfnord/my-bloody-jenkins:v2.580.3-306     # pinned release
 docker pull ghcr.io/gfnord/my-bloody-jenkins:lts      # same tags via GHCR
 ```
 
@@ -101,7 +101,7 @@ docker pull ghcr.io/gfnord/my-bloody-jenkins:lts      # same tags via GHCR
 
 This fork tracks `odavid/my-bloody-jenkins` with the following intentional divergences:
 
-- **Jenkins LTS**: pinned to `2.580.2` (JDK 21)
+- **Jenkins LTS**: pinned to `2.580.3` (JDK 21)
 - **JDK**: the base image's JDK is replaced with Amazon Corretto `21.0.13.1.2` (fixes CVE-2026-114938). Version and SHA-256 are build args in the `Dockerfile`
 - **Plugins trimmed**: 213 → 72, scoped to Kubernetes + Git + Docker + Slack + JCasC. Removed: BlueOcean, unused SCM integrations, unused auth realms, unused build tools, unused reporting, unused UI extras.
 - **AWS removed**: no Amazon ECS cloud, no AWS credentials, no `aws-java-sdk-*` plugins, no `boto3`/`awscli` in the image, no `s3://` config source.
